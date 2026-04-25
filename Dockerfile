@@ -19,7 +19,14 @@ COPY . .
 # Railway는 $PORT 환경변수를 자동 주입
 ENV PYTHONUNBUFFERED=1
 ENV PYTHONPATH=/app
+ENV PORT=8000
 
 EXPOSE 8000
 
-CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
+# sh -c 로 감싸서 $PORT 셸 확장 보장 + 시작 로그 출력
+CMD echo "Starting NormShield API on port ${PORT:-8000}" && \
+    exec uvicorn app.main:app \
+        --host 0.0.0.0 \
+        --port ${PORT:-8000} \
+        --log-level info \
+        --access-log
